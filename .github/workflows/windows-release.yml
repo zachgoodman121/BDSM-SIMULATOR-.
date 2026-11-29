@@ -13,22 +13,23 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          architecture: x64
-      - name: Build and smoke-test the executables
+      - name: Build and publish the Windows distribution
         shell: pwsh
-        run: ./build-windows.ps1
-      - name: Package the Windows distribution
-        shell: pwsh
-        run: Compress-Archive -Path dist/* -DestinationPath UnifiedLauncher-windows-x64.zip
-      - name: Publish the Windows release
-        shell: pwsh
+        working-directory: ${{ runner.temp }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: launcher-v0.1.0
         run: |
-          gh release create "$env:RELEASE_TAG" --target "$env:GITHUB_SHA" --title "Unified Launcher $env:RELEASE_TAG" --notes "Windows x64 launcher and setup utility. Extract the ZIP and follow README.md." UnifiedLauncher-windows-x64.zip
+          $ErrorActionPreference = 'Stop'
+          # The repository name ends in a period, which Windows strips from directory names.
+          $archive = Join-Path $env:RUNNER_TEMP 'launcher-source.zip'
+          $source = Join-Path $env:RUNNER_TEMP 'launcher-source'
+          Invoke-WebRequest -Uri "https://codeload.github.com/$env:GITHUB_REPOSITORY/zip/$env:GITHUB_SHA" -OutFile $archive
+          Expand-Archive -Path $archive -DestinationPath $source
+          $checkout = Get-ChildItem -LiteralPath $source -Directory | Select-Object -First 1
+          Set-Location -LiteralPath $checkout.FullName
+          ./build-windows.ps1
+          $package = Join-Path $env:RUNNER_TEMP 'UnifiedLauncher-windows-x64.zip'
+          Compress-Archive -Path dist/* -DestinationPath $package
+          gh release create "$env:RELEASE_TAG" --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --title "Unified Launcher $env:RELEASE_TAG" --notes "Windows x64 launcher and setup utility. Extract the ZIP and follow README.md." $package
           if ($LASTEXITCODE -ne 0) { throw "GitHub release upload failed." }
