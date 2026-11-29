@@ -1,0 +1,17 @@
+{
+  "state": "C:/Emulation/UnifiedState",
+  "roots": {"psx": ["D:/ROMs/PS1"], "gc": ["D:/ROMs/GameCube"]},
+  "emulators": {
+    "pcsx_rearmed": {
+      "exe": "C:/Emulation/RetroArch/retroarch.exe",
+      "core": "C:/Emulation/RetroArch/cores/pcsx_rearmed_libretro.dll",
+      "config": "C:/Emulation/RetroArch/retroarch.cfg"
+    },
+    "dolphin": {"exe": "C:/Emulation/Dolphin/Dolphin.exe"}
+  },
+  "regions": {},
+  "enabled_cheats": {},
+  "vulkaninfo": null,
+  "apply_settings": false,
+  "xinput": true
+}
